@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeInvest - Investment Platform</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif;
+            background: #0a0e1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 50%, #0d1b2a 100%);
+            padding: 20px;
+        }
+        .auth-box {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .auth-box .logo { text-align: center; margin-bottom: 30px; }
+        .auth-box .logo h1 { font-size: 28px; color: #22c55e; font-weight: 700; }
+        .auth-box .logo span { color: #e0e0e0; }
+        .auth-box .logo p { font-size: 13px; color: #64748b; margin-top: 4px; }
+        .auth-box h2 { font-size: 20px; margin-bottom: 22px; color: #f1f5f9; }
+        .auth-box input, .auth-box select {
+            width: 100%;
+            padding: 13px 16px;
+            margin-bottom: 13px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .auth-box input:focus, .auth-box select:focus { border-color: #22c55e; }
+        .auth-box select option { background: #1e293b; }
+        .auth-box .btn-primary {
+            width: 100%;
+            padding: 13px;
+            background: #22c55e;
+            color: #0a0e1a;
+            font-weight: 700;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .auth-box .btn-primary:hover { background: #16a34a; }
+        .auth-box .link { text-align: center; margin-top: 18px; font-size: 13px; color: #64748b; }
+        .auth-box .link a { color: #22c55e; cursor: pointer; text-decoration: none; }
+        .auth-box .link a:hover { text-decoration: underline; }
+        .auth-box .error { color: #ef4444; font-size: 13px; margin-bottom: 12px; text-align: center; }
+        .auth-box .success { color: #22c55e; font-size: 13px; margin-bottom: 12px; text-align: center; }
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #1e293b;
+        }
+        .auth-tabs div {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .auth-tabs div.active { color: #22c55e; border-bottom-color: #22c55e; }
+
+        .admin-hidden-link { text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid #1a1f35; }
+        .admin-hidden-link a { color: #1e293b; font-size: 11px; text-decoration: none; cursor: pointer; transition: color 0.3s; user-select: none; }
+        .admin-hidden-link a:hover { color: #334155; }
+
+        .admin-login-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .admin-login-overlay.active { display: flex; }
+        .admin-login-box {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 32px;
+            width: 100%;
+            max-width: 380px;
+        }
+        .admin-login-box h3 { font-size: 18px; color: #f1f5f9; margin-bottom: 6px; }
+        .admin-login-box p.sub { font-size: 12px; color: #64748b; margin-bottom: 18px; }
+        .admin-login-box input {
+            width: 100%;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .admin-login-box input:focus { border-color: #3b82f6; }
+        .admin-login-box .btn-admin { width: 100%; padding: 11px; background: #3b82f6; color: #fff; font-weight: 600; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .admin-login-box .btn-admin:hover { background: #2563eb; }
+        .admin-login-box .admin-error { color: #ef4444; font-size: 13px; margin-bottom: 10px; text-align: center; }
+        .admin-login-box .close-admin { float: right; background: none; border: none; color: #64748b; font-size: 20px; cursor: pointer; padding: 0 4px; }
+        .admin-login-box .close-admin:hover { color: #e0e0e0; }
+
+        .dashboard { display: none; }
+        .dashboard.active { display: block; }
+
+        .topbar {
+            background: #111827;
+            border-bottom: 1px solid #1e293b;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar .brand { font-size: 20px; font-weight: 700; color: #22c55e; }
+        .topbar .brand span { color: #e0e0e0; }
+        .topbar .user-menu { display: flex; align-items: center; gap: 16px; }
+        .topbar .user-menu .username { font-size: 14px; color: #94a3b8; }
+        .topbar .user-menu button { padding: 8px 18px; background: #1e293b; color: #e0e0e0; border: 1px solid #334155; border-radius: 6px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+        .topbar .user-menu button:hover { background: #334155; }
+        .topbar .user-menu .logout-btn { background: transparent; border-color: #ef4444; color: #ef4444; }
+        .topbar .user-menu .logout-btn:hover { background: #ef4444; color: #fff; }
+
+        .dashboard-content { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; }
+        .stat-card .label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .stat-card .value { font-size: 26px; font-weight: 700; color: #f1f5f9; }
+        .stat-card .green { color: #22c55e; }
+        .stat-card .status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+        .status-badge.active { background: #065f4633; color: #22c55e; }
+        .status-badge.frozen { background: #5f4a1e33; color: #facc15; }
+        .status-badge.closed { background: #5f1e1e33; color: #ef4444; }
+
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .quick-action { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .quick-action:hover { border-color: #22c55e; transform: translateY(-2px); }
+        .quick-action .icon { font-size: 28px; margin-bottom: 6px; }
+        .quick-action h3 { font-size: 14px; color: #e0e0e0; margin-bottom: 2px; }
+        .quick-action p { font-size: 12px; color: #64748b; }
+        .quick-action.disabled { opacity: 0.5; cursor: not-allowed; }
+        .quick-action.disabled:hover { border-color: #1e293b; transform: none; }
+
+        .section-title { font-size: 18px; font-weight: 600; color: #f1f5f9; margin-bottom: 14px; margin-top: 24px; }
+        .section-title:first-child { margin-top: 0; }
+        .table-wrap { background: #111827; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        table th { background: #1a1f35; text-align: left; padding: 12px 16px; color: #94a3b8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #1e293b; }
+        table td { padding: 12px 16px; border-bottom: 1px solid #1a1f35; }
+        table tr:last-child td { border-bottom: none; }
+        table tr:hover td { background: #0f172a; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge.deposit { background: #065f4633; color: #22c55e; }
+        .badge.profit { background: #1e3a5f33; color: #60a5fa; }
+        .badge.withdraw { background: #5f1e1e33; color: #ef4444; }
+        .badge.pending { background: #5f4a1e33; color: #facc15; }
+        .badge.approved { background: #065f4633; color: #22c55e; }
+        .badge.declined { background: #5f1e1e33; color: #ef4444; }
+        .badge.referral { background: #4a1a5f33; color: #c084fc; }
+        .badge.active { background: #065f4633; color: #22c55e; }
+        .badge.frozen { background: #5f4a1e33; color: #facc15; }
+        .badge.closed { background: #5f1e1e33; color: #ef4444; }
+        .amount-green { color: #22c55e; font-weight: 600; }
+        .amount-red { color: #ef4444; font-weight: 600; }
+        .amount-yellow { color: #facc15; font-weight: 600; }
+        .amount-purple { color: #c084fc; font-weight: 600; }
+
+        .admin-section { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .admin-section h3 { font-size: 16px; color: #f1f5f9; margin-bottom: 16px; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; }
+        .admin-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; }
+        .admin-card .user-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .admin-card .user-header h4 { font-size: 15px; color: #f1f5f9; }
+        .admin-card .user-detail { font-size: 13px; color: #94a3b8; margin-bottom: 3px; }
+        .admin-card .user-detail strong { color: #e0e0e0; }
+        .admin-card .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .admin-card .admin-actions input, .admin-card .admin-actions select { padding: 6px 10px; background: #1e293b; border: 1px solid #334155; border-radius: 4px; color: #fff; font-size: 12px; width: 100px; }
+        .admin-card .admin-actions select { width: auto; }
+        .admin-card .admin-actions select option { background: #1e293b; }
+        .admin-card .admin-actions button { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .btn-green { background: #22c55e; color: #0a0e1a; }
+        .btn-green:hover { background: #16a34a; }
+        .btn-blue { background: #3b82f6; color: #fff; }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-red { background: #ef4444; color: #fff; }
+        .btn-red:hover { background: #dc2626; }
+        .btn-yellow { background: #facc15; color: #0a0e1a; }
+        .btn-yellow:hover { background: #eab308; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 28px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+        .modal h3 { font-size: 18px; color: #f1f5f9; margin-bottom: 16px; }
+        .modal input, .modal select { width: 100%; padding: 11px 14px; margin-bottom: 12px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; color: #fff; font-size: 14px; outline: none; }
+        .modal input:focus, .modal select:focus { border-color: #22c55e; }
+        .modal select option { background: #1e293b; }
+        .modal .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+        .modal .modal-actions button { flex: 1; padding: 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+        .modal .modal-actions .cancel { background: #1e293b; color: #94a3b8; }
+        .modal .modal-actions .cancel:hover { background: #334155; }
+
+        .hidden { display: none !important; }
+        .tab-buttons { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        .tab-buttons button { padding: 8px 20px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; color: #94a3b8; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+        .tab-buttons button.active { background: #22c55e33; border-color: #22c55e; color: #22c55e; }
+        .tab-buttons button:hover { border-color: #22c55e; }
+
+        .referral-box {
+            background: linear-gradient(135deg, #1a1f35, #111827);
+            border: 1px solid #3b82f633;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .referral-box .r-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+        .referral-box .r-code { font-size: 22px; font-weight: 700; color: #60a5fa; margin: 6px 0; }
+        .referral-box .r-link { font-size: 13px; color: #3b82f6; word-break: break-all; cursor: pointer; }
+        .referral-box .r-link:hover { text-decoration: underline; }
+
+        .reset-section { display: none; margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 8px; border: 1px solid #1e293b; }
+        .reset-section.show { display: block; }
+
+        @media (max-width: 640px) {
+            .auth-box { padding: 24px 18px; }
+            .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .admin-grid { grid-template-columns: 1fr; }
+            .dashboard-content { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH CONTAINER -->
+<div id="authContainer" class="auth-container">
+    <div class="auth-box">
+        <div class="logo">
+            <h1>Prime<span>Invest</span></h1>
+            <p>Secure Investment Platform — NGN</p>
+        </div>
+        <div class="auth-tabs">
+            <div class="active" onclick="showAuthTab('login')">Login</div>
+            <div onclick="showAuthTab('register')">Register</div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm">
+            <h2>Welcome Back</h2>
+            <div id="loginError" class="error"></div>
+            <input type="text" id="loginUsername" placeholder="Username" autocomplete="off">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button class="btn-primary" onclick="userLogin()">Sign In</button>
+            <div class="link">
+                <a href="#" onclick="event.preventDefault();showAuthTab('register');">Don't have an account? Register</a>
+            </div>
+            <div class="link" style="margin-top:6px;">
+                <a href="#" onclick="event.preventDefault();toggleResetPassword();">Forgot password?</a>
+            </div>
+            <div id="resetSection" class="reset-section">
+                <p style="font-size:13px;color:#64748b;margin-bottom:10px;">Password reset is coming soon. For now, contact admin to reset your password.</p>
+                <input type="text" id="resetUsername" placeholder="Enter your username">
+                <button class="btn-primary" onclick="resetPasswordRequest()">Request Reset</button>
+                <div id="resetMsg" style="font-size:13px;margin-top:8px;text-align:center;"></div>
+            </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerForm" class="hidden">
+            <h2>Create Account</h2>
+            <div id="registerError" class="error"></div>
+            <div id="registerSuccess" class="success"></div>
+            <input type="text" id="regUsername" placeholder="Choose a username" autocomplete="off">
+            <input type="text" id="regFullname" placeholder="Full name">
+            <input type="email" id="regEmail" placeholder="Email address">
+            <input type="text" id="regPhone" placeholder="Phone number (optional)">
+            <input type="password" id="regPassword" placeholder="Password">
+            <input type="text" id="regReferral" placeholder="Referral code (optional)" autocomplete="off">
+            <button class="btn-primary" onclick="userRegister()">Create Account</button>
+            <div class="link">
+                <a href="#" onclick="event.preventDefault();showAuthTab('login');">Already have an account? Login</a>
+            </div>
+        </div>
+
+        <div class="admin-hidden-link">
+            <a onclick="openAdminLogin()">●</a>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN OVERLAY -->
+<div id="adminLoginOverlay" class="admin-login-overlay">
+    <div class="admin-login-box">
+        <button class="close-admin" onclick="closeAdminLogin()">✕</button>
+        <h3>🔐 Admin Access</h3>
+        <p class="sub">Restricted area — authorized personnel only</p>
+        <div id="adminLoginError" class="admin-error"></div>
+        <input type="text" id="adminLoginUser" placeholder="Admin username" autocomplete="off">
+        <input type="password" id="adminLoginPass" placeholder="Admin password">
+        <button class="btn-admin" onclick="adminLogin()">Access Dashboard</button>
+    </div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="userDashboard" class="dashboard">
+    <div class="topbar">
+        <div class="brand">Prime<span>Invest</span></div>
+        <div class="user-menu">
+            <span class="username" id="displayUsername">user</span>
+            <span id="userStatusBadge" class="status-badge active" style="font-size:11px;padding:3px 10px;border-radius:10px;">Active</span>
+            <button onclick="userLogout()" class="logout-btn">Logout</button>
+        </div>
+    </div>
+    <div class="dashboard-content">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="label">Balance (NGN)</div><div class="value green" id="userBalance">₦0.00</div></div>
+            <div class="stat-card"><div class="label">Total Invested (NGN)</div><div class="value" id="userInvested">₦0.00</div></div>
+            <div class="stat-card"><div class="label">Total Profit (NGN)</div><div class="value green" id="userProfit">₦0.00</div></div>
+            <div class="stat-card"><div class="label">Referral Bonus (NGN)</div><div class="value" style="color:#c084fc;font-size:22px;" id="userReferralBonus">₦0.00</div></div>
+            <div class="stat-card"><div class="label">Plan</div><div class="value" id="userPlan" style="font-size:20px;">-</div></div>
+        </div>
+
+        <!-- Referral Box -->
+        <div class="referral-box">
+            <div class="r-label">Your Referral Code</div>
+            <div class="r-code" id="refCode">-</div>
+            <div class="r-link" id="refLink" onclick="copyRefLink()">Click to copy referral code</div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="quick-action" onclick="showDepositModal()"><div class="icon">💰</div><h3>Deposit</h3><p>Fund via crypto — Min ₦2,500</p></div>
+            <div class="quick-action" id="withdrawBtn" onclick="showWithdrawModal()"><div class="icon">💸</div><h3>Withdraw</h3><p>Request withdrawal — Min ₦1,000</p></div>
+            <div class="quick-action" onclick="showProfileModal()"><div class="icon">👤</div><h3>Profile</h3><p>View account details</p></div>
+            <div class="quick-action" onclick="refreshUserData()"><div class="icon">🔄</div><h3>Refresh</h3><p>Update account data</p></div>
+        </div>
+
+        <div class="section-title" id="interestStatus" style="font-size:13px;color:#60a5fa;margin-bottom:8px;"></div>
+
+        <div class="section-title">Transaction History</div>
+        <div class="tab-buttons">
+            <button class="active" onclick="showTxTab('all')">All</button>
+            <button onclick="showTxTab('deposits')">Deposits</button>
+            <button onclick="showTxTab('withdrawals')">Withdrawals</button>
+            <button onclick="showTxTab('profits')">Profits</button>
+            <button onclick="showTxTab('referrals')">Referrals</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Details</th></tr></thead>
+                <tbody id="userTransactions"></tbody>
+            </table>
+        </div>
+
+        <!-- ADMIN SECTION -->
+        <div id="adminSection" class="hidden">
+            <div class="section-title" style="color:#22c55e;">⚙ Admin Dashboard — Full Control</div>
+
+            <div class="admin-section">
+                <h3>⚙️ Platform Settings</h3>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                    <div>
+                        <label style="font-size:12px;color:#64748b;">Daily Interest Rate (%)</label>
+                        <input type="number" id="adminInterestRate" step="0.1" min="0" style="padding:8px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;width:100px;font-size:14px;">
+                    </div>
+                    <button onclick="adminUpdateInterest()" class="btn-blue" style="padding:10px 20px;margin-top:12px;">Set Interest Rate</button>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:12px;">
+                        💡 Current: <span id="currentInterestDisplay">2%</span> daily — applied automatically when users log in
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+                    <label style="font-size:12px;color:#64748b;">Withdrawal Day Restriction</label>
+                    <select id="adminWithdrawDay" style="padding:8px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;font-size:14px;">
+                        <option value="5">Friday (Default)</option>
+                        <option value="0">Sunday</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="6">Saturday</option>
+                        <option value="-1">No restriction (Any day)</option>
+                    </select>
+                    <button onclick="adminUpdateWithdrawDay()" class="btn-yellow" style="padding:10px 20px;margin-top:8px;">Set Withdrawal Day</button>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:8px;">
+                        💡 Current: <span id="currentWithdrawDayDisplay">Friday</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Withdrawal Requests (Pending)</h3>
+                <div id="pendingWithdrawals"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>🔑 NowPayments Settings</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                    <input type="password" id="adminNowpaymentsKey" placeholder="NowPayments API Key" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:2;min-width:200px;">
+                    <input type="password" id="adminNowpaymentsIpn" placeholder="IPN Secret Key" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:2;min-width:200px;">
+                    <button onclick="adminSaveNowpaymentsKeys()" class="btn-yellow" style="padding:10px 20px;">💳 Save Keys</button>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#94a3b8;margin-bottom:8px;">
+                    <span>💡 Get your API key from <a href="https://nowpayments.io" target="_blank" style="color:#3b82f6;">nowpayments.io</a> → API Keys</span>
+                </div>
+                <div id="nowpaymentsMsg" style="font-size:12px;color:#22c55e;"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>All Users</h3>
+                <div id="adminUserCards" class="admin-grid"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Create New User</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <input type="text" id="adminNewUser" placeholder="Username" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <input type="text" id="adminNewPass" placeholder="Password" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <input type="text" id="adminNewName" placeholder="Full name" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <button onclick="adminCreateUser()" class="btn-green" style="padding:10px 20px;">➕ Create</button>
+                </div>
+                <div id="adminCreateMsg" style="margin-top:8px;font-size:13px;color:#22c55e;"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>🔑 Change Admin Password</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                    <input type="password" id="adminCurrentPass" placeholder="Current password" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <input type="password" id="adminNewPassInput" placeholder="New password" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <button onclick="changeAdminPassword()" class="btn-blue" style="padding:10px 20px;">Update</button>
+                </div>
+                <div id="changePassMsg" style="font-size:13px;"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>🔑 Reset User Password</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                    <input type="text" id="adminResetUser" placeholder="Username" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <input type="text" id="adminResetUserPass" placeholder="New password" style="padding:10px;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#fff;flex:1;min-width:120px;">
+                    <button onclick="adminResetUserPassword()" class="btn-blue" style="padding:10px 20px;">Reset Password</button>
+                </div>
+                <div id="resetUserPassMsg" style="font-size:13px;"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>System Actions</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button onclick="adminPayAllProfits()" class="btn-blue" style="padding:10px 20px;">💰 Apply Daily Interest Now</button>
+                    <button onclick="adminResetAll()" class="btn-red" style="padding:10px 20px;">⚠️ Reset All User Data</button>
+                    <button onclick="refreshAdminData()" class="btn-yellow" style="padding:10px 20px;">🔄 Refresh</button>
+                </div>
+                <div id="adminActionMsg" style="margin-top:8px;font-size:13px;color:#60a5fa;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div id="depositModal" class="modal-overlay">
+    <div class="modal">
+        <h3>💰 Make a Deposit</h3>
+        <div id="depositError" class="error"></div>
+        <div id="depositInfo" style="font-size:13px;color:#64748b;margin-bottom:12px;">
+            Minimum deposit: ₦2,500. You'll be redirected to a crypto invoice page to complete payment. Balance updates automatically after payment is confirmed.
+        </div>
+        <input type="number" id="depositAmount" placeholder="Amount (₦)" min="2500" step="100">
+        <select id="depositCurrency" style="margin-bottom:12px;">
+            <option value="btc">Bitcoin (BTC)</option>
+            <option value="eth">Ethereum (ETH)</option>
+            <option value="usdttrc20" selected>USDT (TRC20)</option>
+            <option value="trx">Tron (TRX)</option>
+            <option value="ltc">Litecoin (LTC)</option>
+            <option value="bch">Bitcoin Cash (BCH)</option>
+            <option value="doge">Dogecoin (DOGE)</option>
+            <option value="bnb">Binance Coin (BNB)</option>
+            <option value="matic">Polygon (MATIC)</option>
+            <option value="sol">Solana (SOL)</option>
+        </select>
+        <div class="modal-actions">
+            <button class="cancel" onclick="closeModal('depositModal')">Cancel</button>
+            <button class="btn-green" onclick="processDeposit()" style="background:#22c55e;color:#0a0e1a;">🪙 Pay with Crypto</button>
+        </div>
+    </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div id="withdrawModal" class="modal-overlay">
+    <div class="modal">
+        <h3>💸 Request Withdrawal</h3>
+        <div id="withdrawError" class="error"></div>
+        <div id="withdrawInfo" style="color:#facc15;font-size:13px;margin-bottom:12px;"></div>
+        <input type="number" id="withdrawAmount" placeholder="Amount (₦)" min="1000" step="100">
+        <input type="text" id="withdrawAccountName" placeholder="Account name">
+        <input type="text" id="withdrawAccountNumber" placeholder="Account number" maxlength="10">
+        <select id="withdrawBank">
+            <option value="">Select bank</option>
+            <option value="GTBank">GTBank</option>
+            <option value="Access Bank">Access Bank</option>
+            <option value="Opay">Opay</option>
+            <option value="Palm Pay">Palm Pay</option>
+            <option value="Moni Point">Moni Point</option>
+            <option value="Unity Bank">Unity Bank</option>
+            <option value="Fidelity Bank">Fidelity Bank</option>
+            <option value="Ecobank">Ecobank</option>
+            <option value="First Bank">First Bank</option>
+            <option value="UBA">UBA</option>
+            <option value="Zenith Bank">Zenith Bank</option>
+            <option value="Providus Bank">Providus Bank</option>
+        </select>
+        <div class="modal-actions">
+            <button class="cancel" onclick="closeModal('withdrawModal')">Cancel</button>
+            <button class="btn-yellow" onclick="processWithdraw()" style="background:#facc15;color:#0a0e1a;">Submit Request</button>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal-overlay">
+    <div class="modal">
+        <h3>👤 Account Profile</h3>
+        <div id="profileInfo"></div>
+        <div class="modal-actions">
+            <button class="cancel" onclick="closeModal('profileModal')" style="width:100%;">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Deposit Status Modal (for tracking crypto payment) -->
+<div id="depositStatusModal" class="modal-overlay">
+    <div class="modal" style="text-align:center;">
+        <h3>⏳ Waiting for Payment</h3>
+        <div id="depositStatusContent" style="font-size:14px;color:#94a3b8;margin:16px 0;">
+            <p>Invoice created! Complete your crypto payment at the link below.</p>
+            <p id="depositStatusInvoiceUrl" style="margin:12px 0;word-break:break-all;"></p>
+            <p style="font-size:13px;color:#facc15;margin:12px 0;">⏳ Waiting for blockchain confirmation... This can take a few minutes.</p>
+            <div id="depositStatusSpinner" style="margin:12px auto;width:40px;height:40px;border:4px solid #1e293b;border-top-color:#22c55e;border-radius:50%;animation:spin 1s linear infinite;"></div>
+            <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
+        </div>
+        <div class="modal-actions">
+            <button id="depositStatusPayBtn" class="btn-green" style="background:#22c55e;color:#0a0e1a;flex:1;" onclick="openDepositInvoice()">Open Payment Page</button>
+            <button class="cancel" onclick="cancelDepositTracking()" style="flex:1;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- DEPOSIT SUCCESS / FAILURE MODAL -->
+<div id="depositResultModal" class="modal-overlay">
+    <div class="modal" style="text-align:center;">
+        <h3 id="depositResultTitle">✅ Payment Confirmed</h3>
+        <div id="depositResultContent" style="font-size:14px;color:#94a3b8;margin:16px 0;"></div>
+        <div class="modal-actions">
+            <button class="btn-green" onclick="closeModal('depositResultModal');refreshUserData();" style="background:#22c55e;color:#0a0e1a;width:100%;">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// 🔴 REPLACE WITH YOUR JSONBin CREDENTIALS
+// ============================================================
+const JSONBIN_MASTER_KEY = "$2a$10$7LIOruQCVZ2kz.zECoZdOeGnJlwM78ZjJ7K3HxpfglNnITLECcd56";
+const JSONBIN_ACCESS_KEY = "";
+const JSONBIN_BIN_ID = "6a3193beda38895dfecb685c";
+// ============================================================
+
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+function getHeaders() {
+    const headers = { 'X-Master-Key': JSONBIN_MASTER_KEY };
+    if (JSONBIN_ACCESS_KEY) headers['X-Access-Key'] = JSONBIN_ACCESS_KEY;
+    return headers;
+}
+
+let appData = null;
+let currentUser = null;
+let currentUserData = null;
+let isAdminLoggedIn = false;
+let currentTxTab = 'all';
+let depositTrackingInterval = null;
+let currentDepositInvoiceId = null;
+let currentDepositInvoiceUrl = null;
+let currentDepositAmount = null;
+let currentDepositRef = null;
+
+async function loadData() {
+    try {
+        const res = await fetch(JSONBIN_URL, { headers: getHeaders() });
+        if (!res.ok) return null;
+        const json = await res.json();
+        appData = json.record;
+        return appData;
+    } catch (e) { return null; }
+}
+
+async function saveData() {
+    try {
+        const res = await fetch(JSONBIN_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', ...getHeaders() },
+            body: JSON.stringify(appData)
+        });
+        return res.ok;
+    } catch (e) { return false; }
+}
+
+function showAuthTab(tab) {
+    document.querySelectorAll('.auth-tabs div').forEach(t => t.classList.remove('active'));
+    if (tab === 'login') {
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+        document.querySelector('.auth-tabs div:first-child').classList.add('active');
+    } else {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.querySelector('.auth-tabs div:last-child').classList.add('active');
+    }
+    ['loginError','registerError','registerSuccess'].forEach(id => document.getElementById(id).textContent = '');
+}
+
+function toggleResetPassword() {
+    const sec = document.getElementById('resetSection');
+    sec.classList.toggle('show');
+    document.getElementById('resetUsername').value = '';
+    document.getElementById('resetMsg').textContent = '';
+}
+
+function resetPasswordRequest() {
+    const u = document.getElementById('resetUsername').value.trim();
+    const msg = document.getElementById('resetMsg');
+    if (!u) { msg.textContent = '❌ Enter your username.'; msg.style.color = '#ef4444'; return; }
+    if (!appData || !appData.users[u]) { msg.textContent = '❌ Username not found.'; msg.style.color = '#ef4444'; return; }
+    msg.textContent = '⚠️ Password reset is not yet available. Please contact the admin to reset your password.';
+    msg.style.color = '#facc15';
+}
+
+async function userLogin() {
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value.trim();
+    const err = document.getElementById('loginError');
+    if (!u || !p) { err.textContent = '❌ Please enter username and password.'; return; }
+    await loadData();
+    if (!appData) { err.textContent = '❌ Failed to connect.'; return; }
+    const user = appData.users[u];
+    if (!user || user.password !== p) { err.textContent = '❌ Invalid credentials.'; return; }
+    if (user.status === 'closed') { err.textContent = '❌ Account closed.'; return; }
+    isAdminLoggedIn = false; currentUser = u; currentUserData = user;
+    await applyDailyInterest();
+    enterDashboard('user');
+}
+
+async function applyDailyInterest() {
+    if (!appData || !currentUser || !appData.users[currentUser]) return;
+    const user = appData.users[currentUser];
+    const rate = (appData.settings && appData.settings.interestRate) || 2;
+    const today = new Date().toDateString();
+    if (user.lastInterestDate === today) {
+        document.getElementById('interestStatus').textContent = '✅ Interest applied today already.';
+        return;
+    }
+    if (user.balance > 0 && user.status === 'active') {
+        const interest = user.balance * (rate / 100);
+        user.balance += interest;
+        user.profit += interest;
+        if (!user.transactions) user.transactions = [];
+        const now = new Date();
+        const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        user.transactions.push({ date: ds, type: 'profit', amount: interest, description: `Daily interest ${rate}%` });
+        user.lastInterestDate = today;
+        appData.users[currentUser] = user;
+        await saveData();
+        document.getElementById('interestStatus').textContent = `✅ ${rate}% daily interest (₦${interest.toFixed(2)}) applied!`;
+    } else {
+        user.lastInterestDate = today;
+        appData.users[currentUser] = user;
+        await saveData();
+        document.getElementById('interestStatus').textContent = user.status !== 'active' ? '⚠️ Interest only applies to active accounts.' : 'ℹ️ No balance to apply interest on.';
+    }
+}
+
+function resolveReferralUsername(ref) {
+    if (appData.users[ref]) return ref;
+    for (const [un, ud] of Object.entries(appData.users)) {
+        if (ud.referralCode === ref) return un;
+    }
+    return null;
+}
+
+async function userRegister() {
+    const u = document.getElementById('regUsername').value.trim();
+    const fn = document.getElementById('regFullname').value.trim();
+    const em = document.getElementById('regEmail').value.trim();
+    const ph = document.getElementById('regPhone').value.trim();
+    const pw = document.getElementById('regPassword').value.trim();
+    const ref = document.getElementById('regReferral').value.trim();
+    const err = document.getElementById('registerError');
+    const suc = document.getElementById('registerSuccess');
+    if (!u || !fn || !em || !pw) { err.textContent = '❌ Fill all required fields.'; suc.textContent = ''; return; }
+    await loadData();
+    if (!appData) { err.textContent = '❌ Failed to connect.'; return; }
+    if (appData.users[u]) { err.textContent = '❌ Username taken.'; suc.textContent = ''; return; }
+
+    let referredByUsername = '';
+    if (ref) {
+        referredByUsername = resolveReferralUsername(ref);
+        if (!referredByUsername) {
+            err.textContent = '❌ Invalid referral code.'; suc.textContent = ''; return;
+        }
+    }
+
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    appData.users[u] = {
+        fullName: fn, email: em, phone: ph||'', password: pw, balance: 0, invested: 0,
+        profit: 0, referralBonus: 0, referralCode: u, referredBy: referredByUsername,
+        plan: 'Basic', status: 'active', createdAt: ds, lastInterestDate: '',
+        transactions: [], withdrawals: [], referrals: []
+    };
+    await saveData();
+    err.textContent = ''; suc.textContent = '✅ Account created! Login now.';
+    ['regUsername','regFullname','regEmail','regPhone','regPassword','regReferral'].forEach(id => document.getElementById(id).value = '');
+}
+
+function userLogout() {
+    stopDepositTracking();
+    currentUser = null; currentUserData = null; isAdminLoggedIn = false;
+    document.getElementById('authContainer').classList.remove('hidden');
+    document.getElementById('userDashboard').classList.remove('active');
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+}
+
+function openAdminLogin() {
+    document.getElementById('adminLoginError').textContent = '';
+    document.getElementById('adminLoginUser').value = '';
+    document.getElementById('adminLoginPass').value = '';
+    document.getElementById('adminLoginOverlay').classList.add('active');
+}
+
+function closeAdminLogin() { document.getElementById('adminLoginOverlay').classList.remove('active'); }
+
+async function adminLogin() {
+    const u = document.getElementById('adminLoginUser').value.trim();
+    const p = document.getElementById('adminLoginPass').value.trim();
+    const err = document.getElementById('adminLoginError');
+    if (!u || !p) { err.textContent = '❌ Enter credentials.'; return; }
+    await loadData();
+    if (!appData) { err.textContent = '❌ Failed to connect.'; return; }
+    if (u === appData.admin.username && p === appData.admin.password) {
+        isAdminLoggedIn = true; currentUser = 'admin'; currentUserData = null;
+        closeAdminLogin(); enterDashboard('admin');
+    } else { err.textContent = '❌ Invalid admin credentials.'; }
+}
+
+function enterDashboard(type) {
+    document.getElementById('authContainer').classList.add('hidden');
+    document.getElementById('userDashboard').classList.add('active');
+    if (type === 'admin') {
+        document.getElementById('displayUsername').textContent = 'Admin';
+        document.getElementById('adminSection').classList.remove('hidden');
+        refreshAdminData();
+    } else {
+        document.getElementById('displayUsername').textContent = currentUserData.fullName || currentUser;
+        document.getElementById('adminSection').classList.add('hidden');
+        refreshUserData();
+    }
+}
+
+function showTxTab(tab) {
+    currentTxTab = tab;
+    document.querySelectorAll('.tab-buttons button').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.tab-buttons button[onclick*="${tab}"]`).classList.add('active');
+    refreshUserData();
+}
+
+async function refreshUserData() {
+    await loadData();
+    if (!appData || !appData.users[currentUser]) { alert('Session expired.'); userLogout(); return; }
+    currentUserData = appData.users[currentUser];
+    document.getElementById('userBalance').textContent = '₦' + currentUserData.balance.toFixed(2);
+    document.getElementById('userInvested').textContent = '₦' + currentUserData.invested.toFixed(2);
+    document.getElementById('userProfit').textContent = '₦' + currentUserData.profit.toFixed(2);
+    document.getElementById('userReferralBonus').textContent = '₦' + (currentUserData.referralBonus||0).toFixed(2);
+    document.getElementById('userPlan').textContent = currentUserData.plan;
+
+    document.getElementById('refCode').textContent = currentUser;
+    document.getElementById('refLink').textContent = currentUser;
+
+    const badge = document.getElementById('userStatusBadge');
+    badge.textContent = currentUserData.status.charAt(0).toUpperCase() + currentUserData.status.slice(1);
+    badge.className = 'status-badge ' + currentUserData.status;
+
+    const wBtn = document.getElementById('withdrawBtn');
+    if (currentUserData.status === 'frozen') {
+        wBtn.classList.add('disabled');
+        wBtn.onclick = function() { alert('❌ Withdrawals disabled for frozen accounts.'); };
+    } else {
+        wBtn.classList.remove('disabled');
+        wBtn.onclick = function() { showWithdrawModal(); };
+    }
+
+    const allTxs = [];
+    (currentUserData.transactions||[]).forEach(tx => allTxs.push({...tx}));
+    (currentUserData.withdrawals||[]).forEach(w => allTxs.push({
+        date: w.date, type: 'withdraw', amount: -w.amount, status: w.status,
+        description: `→ ${w.bank} (${w.accountName})`,
+        bank: w.bank, accountName: w.accountName, accountNumber: w.accountNumber
+    }));
+    (currentUserData.referrals||[]).forEach(r => allTxs.push({
+        date: r.date, type: 'referral', amount: r.bonus, status: 'approved',
+        description: `Referral bonus from ${r.referee}`
+    }));
+
+    let filtered = allTxs;
+    if (currentTxTab === 'deposits') filtered = allTxs.filter(tx => tx.type === 'deposit');
+    else if (currentTxTab === 'withdrawals') filtered = allTxs.filter(tx => tx.type === 'withdraw');
+    else if (currentTxTab === 'profits') filtered = allTxs.filter(tx => tx.type === 'profit');
+    else if (currentTxTab === 'referrals') filtered = allTxs.filter(tx => tx.type === 'referral');
+
+    const tbody = document.getElementById('userTransactions');
+    if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No transactions found.</td></tr>';
+    } else {
+        filtered.sort((a,b) => new Date(b.date)-new Date(a.date));
+        tbody.innerHTML = filtered.map(tx => {
+            const bc = tx.type==='deposit'?'deposit':tx.type==='profit'?'profit':tx.type==='referral'?'referral':
+                      tx.status==='pending'?'pending':tx.status==='approved'?'approved':
+                      tx.status==='declined'?'declined':'withdraw';
+            const ac = (tx.type==='deposit'||tx.type==='profit'||tx.type==='referral')?'amount-green':
+                      tx.status==='pending'?'amount-yellow':'amount-red';
+            const sign = tx.type==='withdraw' && tx.amount<0 ? '' : (tx.type==='referral'?'+':(tx.type==='deposit'||tx.type==='profit')?'+':'');
+            const amt = Math.abs(tx.amount);
+            const sl = tx.status==='pending'?'Pending':tx.status==='approved'?'Approved':
+                      tx.status==='declined'?'Declined':'Completed';
+            let det = tx.description||'';
+            if (tx.type==='withdraw' && tx.bank) det = `${tx.bank} - ${tx.accountName} (${tx.accountNumber})`;
+            return `<tr><td>${escHtml(tx.date)}</td><td><span class="badge ${bc}">${escHtml(tx.type)}</span></td><td class="${ac}">${sign}₦${amt.toFixed(2)}</td><td><span class="badge ${bc}">${sl}</span></td><td style="font-size:12px;color:#94a3b8;">${escHtml(det)}</td></tr>`;
+        }).join('');
+    }
+}
+
+function copyRefLink() {
+    const el = document.getElementById('refLink');
+    const text = el.textContent;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            el.textContent = '✅ Copied!';
+            setTimeout(() => refreshUserData(), 2000);
+        });
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        el.textContent = '✅ Copied!';
+        setTimeout(() => refreshUserData(), 2000);
+    }
+}
+
+function showDepositModal() {
+    if (!appData.settings || !appData.settings.nowpaymentsApiKey) {
+        alert('❌ Crypto payments not configured yet. Contact admin to set up NowPayments API key.');
+        return;
+    }
+    document.getElementById('depositError').textContent = '';
+    document.getElementById('depositAmount').value = '';
+    document.getElementById('depositCurrency').value = 'usdttrc20';
+    document.getElementById('depositModal').classList.add('active');
+}
+
+function getWithdrawDayRestriction() {
+    if (!appData.settings || appData.settings.withdrawDay === undefined) return 5;
+    return parseInt(appData.settings.withdrawDay);
+}
+
+function getWithdrawDayName(day) {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    if (day === -1) return 'Any day (no restriction)';
+    return days[day];
+}
+
+function showWithdrawModal() {
+    if (currentUserData.status === 'frozen') { alert('❌ Withdrawals disabled.'); return; }
+    const allowedDay = getWithdrawDayRestriction();
+    if (allowedDay !== -1) {
+        const today = new Date();
+        if (today.getDay() !== allowedDay) {
+            const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            alert(`❌ Withdrawals are currently restricted to ${days[allowedDay]}s. Today is ${days[today.getDay()]}. Please come back on ${days[allowedDay]}.`);
+            return;
+        }
+    }
+    document.getElementById('withdrawError').textContent = '';
+    document.getElementById('withdrawInfo').textContent = 'Balance: ₦' + currentUserData.balance.toFixed(2) + ' — Minimum: ₦1,000';
+    ['withdrawAmount','withdrawAccountName','withdrawAccountNumber'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('withdrawBank').value = '';
+    document.getElementById('withdrawModal').classList.add('active');
+}
+
+function showProfileModal() {
+    const d = currentUserData;
+    document.getElementById('profileInfo').innerHTML = `
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Name:</strong> ${escHtml(d.fullName)}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Username:</strong> ${escHtml(currentUser)}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Email:</strong> ${escHtml(d.email)}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Phone:</strong> ${escHtml(d.phone||'N/A')}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Plan:</strong> ${escHtml(d.plan)}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Status:</strong> <span class="badge ${d.status}">${escHtml(d.status)}</span></div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Referral Code:</strong> ${escHtml(currentUser)}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Referred By:</strong> ${d.referredBy || 'None'}</div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Referral Bonus:</strong> <span class="amount-green">₦${(d.referralBonus||0).toFixed(2)}</span></div>
+        <div style="margin-bottom:12px;"><strong style="color:#94a3b8;">Joined:</strong> ${escHtml(d.createdAt)}</div>
+        <div><strong style="color:#94a3b8;">Balance:</strong> <span class="amount-green">₦${d.balance.toFixed(2)}</span></div>`;
+    document.getElementById('profileModal').classList.add('active');
+}
+
+function stopDepositTracking() {
+    if (depositTrackingInterval) {
+        clearInterval(depositTrackingInterval);
+        depositTrackingInterval = null;
+    }
+}
+
+function openDepositInvoice() {
+    if (currentDepositInvoiceUrl) {
+        window.open(currentDepositInvoiceUrl, '_blank');
+    }
+}
+
+function cancelDepositTracking() {
+    stopDepositTracking();
+    closeModal('depositStatusModal');
+    currentDepositInvoiceId = null;
+    currentDepositInvoiceUrl = null;
+    currentDepositAmount = null;
+    currentDepositRef = null;
+}
+
+async function checkDepositStatus() {
+    if (!currentDepositInvoiceId || !appData.settings || !appData.settings.nowpaymentsApiKey) return;
+
+    try {
+        const res = await fetch(`https://api.nowpayments.io/v1/invoice/${currentDepositInvoiceId}`, {
+            headers: { 'x-api-key': appData.settings.nowpaymentsApiKey }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.invoice_status === 'finished' || data.invoice_status === 'success') {
+            stopDepositTracking();
+            closeModal('depositStatusModal');
+
+            // Credit the user
+            await loadData();
+            const user = appData.users[currentUser];
+            if (!user) { alert('Session expired.'); return; }
+
+            const ref = currentDepositRef;
+            if (user.pendingDeposits) {
+                const pdIndex = user.pendingDeposits.findIndex(p => p.ref === ref);
+                if (pdIndex !== -1) {
+                    user.pendingDeposits.splice(pdIndex, 1);
+                }
+            }
+
+            const now = new Date();
+            const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            const amount = currentDepositAmount;
+
+      user.balance += amount;
+            user.invested += amount;
+            if (!user.transactions) user.transactions = [];
+            user.transactions.push({ date: ds, type: 'deposit', amount: amount, description: `Crypto deposit via NowPayments (${currentDepositRef})` });
+
+            // Referral bonus: 20% to referrer
+            if (user.referredBy && appData.users[user.referredBy]) {
+                const referrer = appData.users[user.referredBy];
+                const bonus = amount * 0.20;
+                referrer.balance += bonus;
+                referrer.referralBonus = (referrer.referralBonus||0) + bonus;
+                if (!referrer.transactions) referrer.transactions = [];
+                if (!referrer.referrals) referrer.referrals = [];
+                const refDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+                referrer.transactions.push({ date: refDate, type: 'referral', amount: bonus, description: `Referral bonus 20% from ${currentUser}` });
+                referrer.referrals.push({ date: refDate, referee: currentUser, bonus: bonus });
+                appData.users[user.referredBy] = referrer;
+            }
+
+            appData.users[currentUser] = user;
+            await saveData();
+
+            document.getElementById('depositResultTitle').textContent = '✅ Payment Confirmed!';
+            document.getElementById('depositResultContent').innerHTML = `₦${amount.toFixed(2)} credited to your balance.${user.referredBy ? '<br>🎉 Your referrer received a 20% bonus!' : ''}`;
+            closeModal('depositStatusModal');
+            document.getElementById('depositResultModal').classList.add('active');
+
+            currentDepositInvoiceId = null;
+            currentDepositInvoiceUrl = null;
+            currentDepositAmount = null;
+            currentDepositRef = null;
+        } else if (data.invoice_status === 'expired' || data.invoice_status === 'failed' || data.invoice_status === 'cancelled') {
+            stopDepositTracking();
+            closeModal('depositStatusModal');
+            document.getElementById('depositResultTitle').textContent = '❌ Payment Failed';
+            document.getElementById('depositResultContent').innerHTML = 'The payment was not completed. Please try again.';
+            document.getElementById('depositResultModal').classList.add('active');
+            currentDepositInvoiceId = null;
+            currentDepositInvoiceUrl = null;
+            currentDepositAmount = null;
+            currentDepositRef = null;
+        }
+    } catch (e) {
+        // Silent — will retry on next interval
+    }
+}
+
+async function processDeposit() {
+    const amt = parseFloat(document.getElementById('depositAmount').value);
+    const payCurrency = document.getElementById('depositCurrency').value;
+    const err = document.getElementById('depositError');
+    if (!amt || amt < 2500) { err.textContent = '❌ Minimum deposit is ₦2,500.'; return; }
+    if (!appData.settings || !appData.settings.nowpaymentsApiKey) { err.textContent = '❌ Crypto payments not configured.'; return; }
+
+    const apiKey = appData.settings.nowpaymentsApiKey;
+    const ref = 'PI-' + Date.now() + '-' + Math.random().toString(36).substring(2,8);
+
+    await loadData();
+    const user = appData.users[currentUser];
+    if (!user) { err.textContent = '❌ Session expired.'; return; }
+
+    // Save pending deposit
+    if (!user.pendingDeposits) user.pendingDeposits = [];
+    user.pendingDeposits.push({ ref: ref, amount: amt, date: new Date().toISOString(), currency: payCurrency });
+    appData.users[currentUser] = user;
+    await saveData();
+
+    err.textContent = '⏳ Creating invoice...';
+
+    // Get the base URL for success/cancel callbacks
+    const baseUrl = window.location.origin + window.location.pathname;
+
+    try {
+        const invoiceRes = await fetch('https://api.nowpayments.io/v1/invoice', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey
+            },
+            body: JSON.stringify({
+                price_amount: amt,
+                price_currency: 'ngn',
+                pay_currency: payCurrency,
+                order_id: ref,
+                order_description: `PrimeInvest deposit for ${currentUser}`,
+                ipn_callback_url: '',
+                success_url: baseUrl + '?status=success&ref=' + ref,
+                cancel_url: baseUrl + '?status=cancel&ref=' + ref
+            })
+        });
+
+        if (!invoiceRes.ok) {
+            const errData = await invoiceRes.json().catch(() => ({}));
+            err.textContent = '❌ Failed to create invoice: ' + (errData.message || errData.error || invoiceRes.statusText);
+            return;
+        }
+
+        const invoiceData = await invoiceRes.json();
+        
+        if (!invoiceData || !invoiceData.id) {
+            err.textContent = '❌ Invalid response from payment provider.';
+            return;
+        }
+
+        currentDepositInvoiceId = invoiceData.id;
+        currentDepositInvoiceUrl = invoiceData.invoice_url;
+        currentDepositAmount = amt;
+        currentDepositRef = ref;
+
+        closeModal('depositModal');
+
+        // Show tracking modal
+        document.getElementById('depositStatusContent').innerHTML = `
+            <p>Invoice created! Pay the exact crypto amount shown on the NowPayments page.</p>
+            <p style="margin:12px 0;word-break:break-all;font-size:13px;color:#3b82f6;">${escHtml(invoiceData.invoice_url)}</p>
+            <p style="font-size:13px;color:#facc15;margin:12px 0;">⏳ Waiting for blockchain confirmation... This can take a few minutes after payment.</p>
+            <div style="margin:12px auto;width:40px;height:40px;border:4px solid #1e293b;border-top-color:#22c55e;border-radius:50%;animation:spin 1s linear infinite;"></div>
+        `;
+        document.getElementById('depositStatusPayBtn').textContent = '🔗 Open Payment Page';
+        document.getElementById('depositStatusModal').classList.add('active');
+
+        // Auto-open the invoice page in a new tab
+        window.open(invoiceData.invoice_url, '_blank');
+
+        // Start polling for payment status every 10 seconds
+        stopDepositTracking();
+        depositTrackingInterval = setInterval(checkDepositStatus, 10000);
+
+    } catch (e) {
+        err.textContent = '❌ Network error: ' + e.message;
+    }
+}
+
+async function processWithdraw() {
+    const amt = parseFloat(document.getElementById('withdrawAmount').value);
+    const acctName = document.getElementById('withdrawAccountName').value.trim();
+    const acctNum = document.getElementById('withdrawAccountNumber').value.trim();
+    const bank = document.getElementById('withdrawBank').value;
+    const err = document.getElementById('withdrawError');
+
+    const allowedDay = getWithdrawDayRestriction();
+    if (allowedDay !== -1) {
+        const today = new Date();
+        if (today.getDay() !== allowedDay) {
+            const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            err.textContent = `❌ Withdrawals restricted to ${days[allowedDay]}s. Today is ${days[today.getDay()]}.`;
+            return;
+        }
+    }
+    if (!amt || amt < 1000) { err.textContent = '❌ Minimum withdrawal is ₦1,000.'; return; }
+    if (!acctName) { err.textContent = '❌ Enter account name.'; return; }
+    if (!acctNum || acctNum.length < 10) { err.textContent = '❌ Enter valid 10-digit account number.'; return; }
+    if (!bank) { err.textContent = '❌ Select a bank.'; return; }
+    if (currentUserData.status === 'frozen') { err.textContent = '❌ Withdrawals disabled.'; return; }
+
+    await loadData();
+    const user = appData.users[currentUser];
+    if (!user) { err.textContent = '❌ Session expired.'; return; }
+    if (user.status === 'frozen') { err.textContent = '❌ Withdrawals disabled.'; return; }
+    if (amt > user.balance) { err.textContent = '❌ Insufficient balance.'; return; }
+
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    user.balance -= amt;
+    if (!user.withdrawals) user.withdrawals = [];
+    user.withdrawals.push({ date: ds, amount: amt, accountName: acctName, accountNumber: acctNum, bank: bank, status: 'pending' });
+    appData.users[currentUser] = user;
+    await saveData();
+    closeModal('withdrawModal');
+    alert('✅ Withdrawal request submitted! Awaiting admin approval.');
+    refreshUserData();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// ============================================================
+// ADMIN FUNCTIONS
+// ============================================================
+
+async function refreshAdminData() {
+    await loadData();
+    if (!appData) {
+        document.getElementById('adminUserCards').innerHTML = '<p style="color:#ef4444;">Failed to load.</p>';
+        document.getElementById('pendingWithdrawals').innerHTML = '';
+        return;
+    }
+
+    const curRate = (appData.settings && appData.settings.interestRate) || 2;
+    document.getElementById('adminInterestRate').value = curRate;
+    document.getElementById('currentInterestDisplay').textContent = curRate + '%';
+
+    const wDay = getWithdrawDayRestriction();
+    document.getElementById('adminWithdrawDay').value = wDay;
+    document.getElementById('currentWithdrawDayDisplay').textContent = getWithdrawDayName(wDay);
+
+    if (appData.settings && appData.settings.nowpaymentsApiKey)
+        document.getElementById('adminNowpaymentsKey').value = appData.settings.nowpaymentsApiKey;
+    if (appData.settings && appData.settings.nowpaymentsIpnSecret)
+        document.getElementById('adminNowpaymentsIpn').value = appData.settings.nowpaymentsIpnSecret;
+
+    // Pending withdrawals
+    const pd = document.getElementById('pendingWithdrawals');
+    let ph = '';
+    let hasPending = false;
+    for (const [un, user] of Object.entries(appData.users||{})) {
+        if (user.withdrawals) {
+            user.withdrawals.forEach((w, idx) => {
+                if (w.status === 'pending') {
+                    hasPending = true;
+                    ph += `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:12px;margin-bottom:8px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                            <div><strong style="color:#f1f5f9;">${escHtml(un)}</strong> — ₦${w.amount.toFixed(2)}
+                                <div style="font-size:12px;color:#94a3b8;">${escHtml(w.bank)} — ${escHtml(w.accountName)} (${escHtml(w.accountNumber)})<br>Requested: ${escHtml(w.date)}</div>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn-green" onclick="approveWithdrawal('${escHtml(un)}', ${idx})" style="padding:6px 14px;">✓ Approve</button>
+                                <button class="btn-red" onclick="declineWithdrawal('${escHtml(un)}', ${idx})" style="padding:6px 14px;">✕ Decline</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+        }
+    }
+    pd.innerHTML = hasPending ? ph : '<p style="color:#64748b;">No pending withdrawal requests.</p>';
+
+    // All users
+    const container = document.getElementById('adminUserCards');
+    const users = appData.users||{};
+    if (!Object.keys(users).length) { container.innerHTML = '<p style="color:#64748b;">No users registered.</p>'; return; }
+    container.innerHTML = '';
+    for (const [un, user] of Object.entries(users)) {
+        const pc = (user.withdrawals||[]).filter(w=>w.status==='pending').length;
+        const card = document.createElement('div');
+        card.className = 'admin-card';
+        card.innerHTML = `
+            <div class="user-header"><h4>${escHtml(user.fullName||un)}</h4><span class="badge ${user.status}">${escHtml(user.status)}</span></div>
+            <div class="user-detail"><strong>Username:</strong> ${escHtml(un)}</div>
+            <div class="user-detail"><strong>Email:</strong> ${escHtml(user.email)}</div>
+            <div class="user-detail"><strong>Balance:</strong> <span class="amount-green">₦${user.balance.toFixed(2)}</span></div>
+            <div class="user-detail"><strong>Invested:</strong> ₦${user.invested.toFixed(2)}</div>
+            <div class="user-detail"><strong>Profit:</strong> <span class="amount-green">+₦${user.profit.toFixed(2)}</span></div>
+            <div class="user-detail"><strong>Referral Bonus:</strong> <span class="amount-purple">₦${(user.referralBonus||0).toFixed(2)}</span></div>
+            <div class="user-detail"><strong>Referred By:</strong> ${user.referredBy||'None'}</div>
+            <div class="user-detail"><strong>Plan:</strong> ${escHtml(user.plan)}</div>
+            <div class="user-detail"><strong>Joined:</strong> ${escHtml(user.createdAt)}</div>
+            <div class="user-detail"><strong>Referral Code:</strong> ${escHtml(user.referralCode||un)}</div>
+            <div class="user-detail"><strong>Pending Withdrawals:</strong> <span style="color:${pc?'#facc15':'#64748b'};">${pc}</span></div>
+            <div class="admin-actions">
+                <input type="number" id="adjust-${escHtml(un)}" placeholder="Amount" step="100">
+                <button class="btn-green" onclick="adminAdjustBalance('${escHtml(un)}')">Add</button>
+                <button class="btn-red" onclick="adminDeductBalance('${escHtml(un)}')">Deduct</button>
+                <select id="status-${escHtml(un)}" style="padding:6px;background:#1e293b;border:1px solid #334155;border-radius:4px;color:#fff;font-size:12px;">
+                    <option value="active" ${user.status==='active'?'selected':''}>Active</option>
+                    <option value="frozen" ${user.status==='frozen'?'selected':''}>Frozen</option>
+                    <option value="closed" ${user.status==='closed'?'selected':''}>Closed</option>
+                </select>
+                <button class="btn-blue" onclick="adminUpdateStatus('${escHtml(un)}')">Set</button>
+                <button class="btn-red" onclick="adminDeleteUser('${escHtml(un)}')">🗑 Delete</button>
+            </div>`;
+        container.appendChild(card);
+    }
+}
+
+async function adminUpdateInterest() {
+    const rate = parseFloat(document.getElementById('adminInterestRate').value);
+    if (isNaN(rate) || rate < 0) { alert('Enter valid rate.'); return; }
+    await loadData();
+    if (!appData.settings) appData.settings = {};
+    appData.settings.interestRate = rate;
+    await saveData();
+    document.getElementById('currentInterestDisplay').textContent = rate + '%';
+    alert(`✅ Daily interest rate set to ${rate}%`);
+}
+
+async function adminUpdateWithdrawDay() {
+    const day = parseInt(document.getElementById('adminWithdrawDay').value);
+    await loadData();
+    if (!appData.settings) appData.settings = {};
+    appData.settings.withdrawDay = day;
+    await saveData();
+    document.getElementById('currentWithdrawDayDisplay').textContent = getWithdrawDayName(day);
+    alert(`✅ Withdrawal day restriction set to: ${getWithdrawDayName(day)}`);
+}
+
+async function adminSaveNowpaymentsKeys() {
+    const apiKey = document.getElementById('adminNowpaymentsKey').value.trim();
+    const ipnSecret = document.getElementById('adminNowpaymentsIpn').value.trim();
+    if (!apiKey) { document.getElementById('nowpaymentsMsg').textContent = '❌ API Key is required.'; return; }
+    await loadData();
+    if (!appData.settings) appData.settings = {};
+    appData.settings.nowpaymentsApiKey = apiKey;
+    appData.settings.nowpaymentsIpnSecret = ipnSecret;
+    await saveData();
+    document.getElementById('nowpaymentsMsg').textContent = '✅ NowPayments keys saved! Crypto deposits are now active.';
+}
+
+async function approveWithdrawal(username, idx) {
+    await loadData();
+    const user = appData.users[username];
+    if (!user||!user.withdrawals||!user.withdrawals[idx]) return;
+    user.withdrawals[idx].status = 'approved';
+    const w = user.withdrawals[idx];
+    if (!user.transactions) user.transactions = [];
+    const now = new Date();
+    user.transactions.push({ date: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, type: 'withdraw', amount: -w.amount, description: `Withdrawal approved → ${w.bank} (${w.accountName})` });
+    await saveData();
+    refreshAdminData();
+}
+
+async function declineWithdrawal(username, idx) {
+    await loadData();
+    const user = appData.users[username];
+    if (!user||!user.withdrawals||!user.withdrawals[idx]) return;
+    const w = user.withdrawals[idx];
+    user.balance += w.amount;
+    user.withdrawals[idx].status = 'declined';
+    const now = new Date();
+    if (!user.transactions) user.transactions = [];
+    user.transactions.push({ date: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, type: 'withdraw', amount: w.amount, description: `Withdrawal declined — refunded ₦${w.amount.toFixed(2)}` });
+    await saveData();
+    refreshAdminData();
+}
+
+async function adminAdjustBalance(username) {
+    const amt = parseFloat(document.getElementById('adjust-'+username).value);
+    if (!amt||amt<=0) { alert('Enter valid amount.'); return; }
+    await loadData();
+    const user = appData.users[username];
+    if (!user) { alert('User not found.'); return; }
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    user.balance += amt; user.profit += amt;
+    if (!user.transactions) user.transactions = [];
+    user.transactions.push({ date: ds, type: 'profit', amount: amt, description: 'Admin adjustment' });
+    await saveData();
+    refreshAdminData();
+    document.getElementById('adjust-'+username).value = '';
+}
+
+async function adminDeductBalance(username) {
+    const amt = parseFloat(document.getElementById('adjust-'+username).value);
+    if (!amt||amt<=0) { alert('Enter valid amount.'); return; }
+    await loadData();
+    const user = appData.users[username];
+    if (!user) { alert('User not found.'); return; }
+    if (amt > user.balance) { alert('Insufficient balance.'); return; }
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    user.balance -= amt;
+    if (!user.transactions) user.transactions = [];
+    user.transactions.push({ date: ds, type: 'withdraw', amount: -amt, description: 'Admin deduction' });
+    await saveData();
+    refreshAdminData();
+    document.getElementById('adjust-'+username).value = '';
+}
+
+async function adminUpdateStatus(username) {
+    const status = document.getElementById('status-'+username).value;
+    await loadData();
+    const user = appData.users[username];
+    if (!user) { alert('User not found.'); return; }
+    user.status = status;
+    await saveData();
+    refreshAdminData();
+}
+
+async function adminDeleteUser(username) {
+    if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+    await loadData();
+    delete appData.users[username];
+    await saveData();
+    refreshAdminData();
+}
+
+async function adminCreateUser() {
+    const u = document.getElementById('adminNewUser').value.trim();
+    const p = document.getElementById('adminNewPass').value.trim();
+    const fn = document.getElementById('adminNewName').value.trim();
+    const msg = document.getElementById('adminCreateMsg');
+    if (!u||!p||!fn) { msg.textContent = '❌ Fill all fields.'; msg.style.color = '#ef4444'; return; }
+    await loadData();
+    if (appData.users[u]) { msg.textContent = '❌ Username exists.'; msg.style.color = '#ef4444'; return; }
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    appData.users[u] = {
+        fullName: fn, email: '', phone: '', password: p, balance: 0, invested: 0,
+        profit: 0, referralBonus: 0, referralCode: u, referredBy: '',
+        plan: 'Basic', status: 'active', createdAt: ds, lastInterestDate: '',
+        transactions: [], withdrawals: [], referrals: []
+    };
+    await saveData();
+    msg.textContent = `✅ User "${u}" created!`; msg.style.color = '#22c55e';
+    ['adminNewUser','adminNewPass','adminNewName'].forEach(id => document.getElementById(id).value='');
+    refreshAdminData();
+}
+
+async function adminResetUserPassword() {
+    const u = document.getElementById('adminResetUser').value.trim();
+    const np = document.getElementById('adminResetUserPass').value.trim();
+    const msg = document.getElementById('resetUserPassMsg');
+    if (!u || !np) { msg.textContent = '❌ Fill both fields.'; msg.style.color = '#ef4444'; return; }
+    if (np.length < 4) { msg.textContent = '❌ Min 4 characters.'; msg.style.color = '#ef4444'; return; }
+    await loadData();
+    if (!appData || !appData.users[u]) { msg.textContent = '❌ User not found.'; msg.style.color = '#ef4444'; return; }
+    appData.users[u].password = np;
+    const ok = await saveData();
+    if (ok) { msg.textContent = `✅ Password reset for "${u}".`; msg.style.color = '#22c55e'; }
+    else { msg.textContent = '❌ Failed to save.'; msg.style.color='#ef4444'; }
+    document.getElementById('adminResetUser').value = '';
+    document.getElementById('adminResetUserPass').value = '';
+    setTimeout(()=>msg.textContent='', 4000);
+}
+
+async function changeAdminPassword() {
+    const cp = document.getElementById('adminCurrentPass').value.trim();
+    const np = document.getElementById('adminNewPassInput').value.trim();
+    const msg = document.getElementById('changePassMsg');
+    if (!cp||!np) { msg.textContent = '❌ Fill both fields.'; msg.style.color = '#ef4444'; return; }
+    if (np.length<4) { msg.textContent = '❌ Min 4 characters.'; msg.style.color = '#ef4444'; return; }
+    await loadData();
+    if (!appData) { msg.textContent = '❌ Failed.'; msg.style.color='#ef4444'; return; }
+    if (appData.admin.password !== cp) { msg.textContent = '❌ Current password wrong.'; msg.style.color='#ef4444'; return; }
+    appData.admin.password = np;
+    const ok = await saveData();
+    if (ok) { msg.textContent = '✅ Password changed.'; msg.style.color = '#22c55e'; }
+    else { msg.textContent = '❌ Failed.'; msg.style.color='#ef4444'; }
+    document.getElementById('adminCurrentPass').value = '';
+    document.getElementById('adminNewPassInput').value = '';
+    setTimeout(()=>msg.textContent='', 3000);
+}
+
+async function adminPayAllProfits() {
+    if (!confirm(`Apply ${(appData.settings&&appData.settings.interestRate)||2}% daily interest to all active users?`)) return;
+    await loadData();
+    const rate = (appData.settings && appData.settings.interestRate) || 2;
+    const now = new Date();
+    const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const today = now.toDateString();
+    let c = 0;
+    for (const [u, user] of Object.entries(appData.users)) {
+        if (user.status !== 'active' || user.balance <= 0) continue;
+        if (user.lastInterestDate === today) continue;
+        const p = user.balance * (rate / 100);
+        user.balance += p;
+        user.profit += p;
+        if (!user.transactions) user.transactions = [];
+        user.transactions.push({ date: ds, type: 'profit', amount: p, description: `Daily interest ${rate}%` });
+        user.lastInterestDate = today;
+        c++;
+    }
+    await saveData();
+    document.getElementById('adminActionMsg').textContent = `✅ ${rate}% interest applied to ${c} users.`;
+    refreshAdminData();
+}
+
+async function adminResetAll() {
+    if (!confirm('⚠️ Delete ALL user data except admin?')) return;
+    if (!confirm('This cannot be undone. Continue?')) return;
+    await loadData();
+    appData.users = {};
+    await saveData();
+    refreshAdminData();
+    document.getElementById('adminActionMsg').textContent = '✅ All user data reset.';
+}
+
+function escHtml(str) { if(!str)return''; const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+window.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) document.getElementById('regReferral').value = ref;
+
+    // Check for success/cancel status from NowPayments redirect
+    const status = params.get('status');
+    const paymentRef = params.get('ref');
+    if (status === 'success' && paymentRef) {
+        // The payment was successful — the polling mechanism in checkDepositStatus will handle it
+        // But if the user was redirected back, trigger a check
+        setTimeout(() => {
+            if (currentDepositInvoiceId) {
+                checkDepositStatus();
+            }
+        }, 2000);
+    }
+});
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', function(e) { if(e.target===this) this.classList.remove('active'); });
+});
+document.getElementById('adminLoginOverlay').addEventListener('click', function(e) { if(e.target===this) closeAdminLogin(); });
+</script>
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6a333cb9119a1f1d46e0713e/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->    
+</body>
+</html>
